@@ -1,0 +1,3 @@
+<app-startup-loading *ngIf="!backendReady"></app-startup-loading>
+<app-admin-page *ngIf="backendReady && isAdminPage"></app-admin-page>
+<app-practice-dashboard *ngIf="backendReady && !isAdminPage"></app-practice-dashboard>

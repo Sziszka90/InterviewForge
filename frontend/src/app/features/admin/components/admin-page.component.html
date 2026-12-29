@@ -1,0 +1,57 @@
+<div class="admin-page">
+  <header class="topbar admin-topbar">
+    <a class="brand" href="/" aria-label="InterviewForge home">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>interview<span class="brand-light">forge</span></span>
+    </a>
+    <a class="admin-button" href="/">Back to practice</a>
+  </header>
+
+  <main class="admin-main">
+    <div class="admin-page-heading">
+      <span class="overline">PRIVATE TOOLS</span>
+      <h1>Manage interview cards</h1>
+      <p>Enter your admin key to review and delete cards.</p>
+    </div>
+
+    <form class="admin-login" *ngIf="!unlocked" (ngSubmit)="unlock()">
+      <label for="admin-secret">Admin key</label>
+      <div class="admin-login-row">
+        <input id="admin-secret" name="adminKey" type="password" [(ngModel)]="adminKeyInput"
+          placeholder="Enter your admin key" autocomplete="current-password" required>
+        <button type="submit" [disabled]="busy">{{ busy ? 'Checking…' : 'Unlock admin' }}</button>
+      </div>
+      <p class="admin-message" *ngIf="adminMessage" role="alert">{{ adminMessage }}</p>
+    </form>
+
+    <section class="admin-manager" *ngIf="unlocked">
+      <div class="admin-manager-head">
+        <div><span class="admin-unlocked"><span></span> ADMIN ACCESS ACTIVE</span><h2>Cards</h2></div>
+        <button type="button" class="admin-lock-button" (click)="lock()">Lock admin</button>
+      </div>
+      <div class="admin-manager-tools">
+        <label class="select-wrap"><span class="sr-only">Choose technology</span>
+          <select [(ngModel)]="selectedTechnology" name="technology" (ngModelChange)="loadQuestions()">
+            <option *ngFor="let technology of technologies" [value]="technology.name">{{ technology.name }}</option>
+          </select><span class="select-caret">⌄</span>
+        </label>
+        <span>{{ questions.length }} {{ questions.length === 1 ? 'card' : 'cards' }}</span>
+      </div>
+      <p class="admin-message" *ngIf="adminMessage" role="alert">{{ adminMessage }}</p>
+      <div class="admin-loading" *ngIf="loadingQuestions"><span class="spinner"></span> Loading cards…</div>
+      <div class="admin-empty" *ngIf="!loadingQuestions && !questions.length">No cards found for this track.</div>
+      <div class="admin-card-list" *ngIf="!loadingQuestions && questions.length">
+        <article class="admin-card-row" *ngFor="let card of questions">
+          <div class="admin-card-copy">
+            <span class="admin-card-meta">{{ card.section }}</span>
+            <h3>{{ card.question }}</h3>
+            <p>{{ card.answer }}</p>
+          </div>
+          <button type="button" class="delete-card" [disabled]="deletingId === card.id" (click)="deleteQuestion(card)">
+            {{ deletingId === card.id ? 'Deleting…' : 'Delete' }}
+          </button>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>

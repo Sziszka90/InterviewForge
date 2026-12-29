@@ -15,22 +15,18 @@ class QuestionService:
     def list_questions(
         self,
         technology: str,
-        phase: str | None = None,
         section: str | None = None,
         search: str | None = None,
         limit: int = 1000,
         offset: int = 0,
     ) -> list[Question]:
-        return self.repository.list_questions(technology, phase, section, search, limit, offset)
+        return self.repository.list_questions(technology, section, search, limit, offset)
 
     def list_technologies(self) -> set[str]:
         return self.repository.list_technologies()
 
-    def list_phases(self, technology: str) -> list[str]:
-        return self.repository.list_phases(technology)
-
-    def list_sections(self, technology: str, phase: str | None = None) -> list[str]:
-        return self.repository.list_sections(technology, phase)
+    def list_sections(self, technology: str) -> list[str]:
+        return self.repository.list_sections(technology)
 
     def create_question(self, data: dict) -> Question:
         question = Question(**data)

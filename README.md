@@ -4,6 +4,10 @@ An Angular flashcard app backed by a FastAPI API and SQLAlchemy database. Python
 
 The backend is split by responsibility: `models/` defines database entities, `endpoints.py` handles HTTP routes and schemas, `services/` holds application operations, and `repositories/` contains SQLAlchemy queries and persistence.
 
+The Angular frontend is organized by feature under `frontend/src/app/features/`. Each feature owns its UI, data access, and models. `backend-startup/` handles the health check and loading screen; `practice/` contains the interview practice UI and API access; `admin/` provides the `/admin` page for authenticated card deletion. Shared configuration lives under `frontend/src/app/shared/`, and `app.component` composes the features.
+
+Card deletion uses one backend admin key, without user accounts. Set `ADMIN_API_KEY` in `backend/.env` for local development and in the backend deployment environment for hosted use. Generate a key with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Enter it at `/admin`; it stays in browser memory until you lock access or reload. Use HTTPS when hosted. If the backend key is unset, deletion remains disabled.
+
 ## Run locally
 
 From the repository root, you can start both servers with the helper script:
@@ -58,7 +62,8 @@ The schema is created and Python seed questions are inserted on startup; existin
 - `GET /api/questions?technology=Python&section=...` — flashcards
 - `POST /api/questions` — add a question and answer
 - `PUT /api/questions/{id}` — edit a question
-- `DELETE /api/questions/{id}` — remove a question
+- `POST /api/admin/verify` — validate the admin key
+- `DELETE /api/questions/{id}` — remove a question (requires `X-Admin-Key`)
 
 ## GitHub deployment
 
@@ -73,6 +78,7 @@ Set these repository **variables** under GitHub Settings → Secrets and variabl
 Set these repository **secrets** under Actions → Secrets:
 
 - `AZURE_STATIC_WEB_APPS_API_TOKEN_BRAVE_SAND_02D0B4103`: the deployment token from the Static Web App's **Manage deployment token** page.
+- `INTERVIEWFORGEBACKEND_ADMIN_SECRET`: the private admin key configured as `ADMIN_API_KEY` in `backend/.env`; the workflow stores it as an Azure Container Apps secret and maps it to the backend environment.
 - `INTERVIEWFORGEBACKEND_AZURE_CLIENT_ID`, `INTERVIEWFORGEBACKEND_AZURE_TENANT_ID`, and `INTERVIEWFORGEBACKEND_AZURE_SUBSCRIPTION_ID`: the client, tenant, and subscription IDs for an Azure identity configured for GitHub Actions OpenID Connect. Configure a federated credential for this repository's `main` branch and grant the identity permission to update the backend Container App, such as Contributor scoped to that app.
 
 The Container App must be able to pull `ghcr.io/<github-owner>/interviewforge-backend`. Make the package public or configure the app's GHCR registry credentials before deployment. Configure the app's ingress target port as `8000`, and set its database environment variables as described above. Set `CORS_ORIGINS` on the backend to the Static Web App's HTTPS origin (no trailing slash); use a comma-separated list to allow additional origins.

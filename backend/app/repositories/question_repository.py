@@ -13,15 +13,12 @@ class QuestionRepository:
     def list_questions(
         self,
         technology: str,
-        phase: str | None = None,
         section: str | None = None,
         search: str | None = None,
         limit: int = 1000,
         offset: int = 0,
     ) -> list[Question]:
         query = select(Question).where(Question.technology.ilike(technology))
-        if phase:
-            query = query.where(Question.phase == phase)
         if section:
             query = query.where(Question.section == section)
         if search:
@@ -33,19 +30,8 @@ class QuestionRepository:
         values = self.db.scalars(select(Question.technology).distinct()).all()
         return set(values)
 
-    def list_phases(self, technology: str) -> list[str]:
-        query = (
-            select(Question.phase)
-            .where(Question.technology.ilike(technology))
-            .group_by(Question.phase)
-            .order_by(func.min(Question.id))
-        )
-        return list(self.db.execute(query).scalars().all())
-
-    def list_sections(self, technology: str, phase: str | None = None) -> list[str]:
+    def list_sections(self, technology: str) -> list[str]:
         query = select(Question.section).where(Question.technology.ilike(technology))
-        if phase:
-            query = query.where(Question.phase == phase)
         query = query.group_by(Question.section).order_by(func.min(Question.id))
         return list(self.db.execute(query).scalars().all())
 

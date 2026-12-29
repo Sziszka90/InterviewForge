@@ -1,0 +1,135 @@
+<div class="shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="InterviewForge home">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span>interview<span class="brand-light">forge</span></span>
+        </a>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="intro-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR INTERVIEW PRACTICE SPACE</div>
+            <h1>Know it when<br>it <em>counts.</em></h1>
+            <p>Small, focused practice for the questions that move your career forward.</p>
+          </div>
+          <div class="orbit" aria-hidden="true">
+            <div class="visual-card visual-back visual-back-two"></div>
+            <div class="visual-card visual-back visual-back-one"></div>
+            <div class="visual-card visual-front">
+              <div class="visual-card-head"><span class="visual-index">01</span><span>PYTHON · FUNDAMENTALS</span><i></i></div>
+              <div class="visual-question">What makes a<br><em>good answer?</em></div>
+              <div class="visual-card-foot"><span></span> TAKE A MOMENT</div>
+            </div>
+            <span class="visual-tag">YOUR NEXT IDEA</span>
+          </div>
+        </section>
+
+        <app-technology-selector
+          [technologies]="technologies"
+          [selectedTechnology]="selectedTechnology"
+          [trackCounts]="trackCounts"
+          (technologySelected)="selectTechnology($event)">
+        </app-technology-selector>
+
+        <section class="study-section">
+          <div class="study-head">
+            <div class="study-title"><span class="overline">YOUR DECK</span><h2>{{ selectedTechnology }} <span>·</span> Interview cards</h2></div>
+            <div class="study-tools">
+              <button class="mode-button" (click)="toggleRandomMode()">{{ randomMode ? 'All cards' : 'Random practice' }}</button>
+              <button class="add-button" (click)="toggleAddForm()">{{ showAddForm ? 'Close' : '+ Add card' }}</button>
+              <label class="select-wrap"><span class="sr-only">Filter by topic</span>
+                <select [(ngModel)]="selectedSection" (ngModelChange)="loadQuestions()">
+                  <option value="">All topics in track</option><option *ngFor="let section of sections" [value]="section">{{ section }}</option>
+                </select><span class="select-caret">⌄</span>
+              </label>
+              <div class="search-box"><span class="search-icon">⌕</span><input [(ngModel)]="search" (ngModelChange)="filterQuestions()" placeholder="Find a question" aria-label="Find a question"><kbd>⌘ K</kbd></div>
+            </div>
+          </div>
+
+          <form class="add-form" *ngIf="showAddForm" (ngSubmit)="createQuestion()">
+            <div class="form-heading"><div><span class="overline">GROW YOUR DECK</span><h3>Add a question and answer</h3></div><span class="form-note">Saved to your database</span></div>
+            <div class="form-row">
+              <label>Track
+                <select name="newTechnology" [(ngModel)]="newQuestion.technology" (ngModelChange)="loadCreateSections()" required>
+                  <option *ngFor="let track of technologies" [value]="track.name">{{ track.name }}</option>
+                </select>
+              </label>
+              <div class="topic-field">
+                <div class="topic-heading">
+                  <span>Topic</span>
+                  <span class="topic-mode">
+                    <label><input type="radio" name="topicMode" [(ngModel)]="createTopicMode" value="existing" [disabled]="!createSections.length"> Existing topic</label>
+                    <label><input type="radio" name="topicMode" [(ngModel)]="createTopicMode" value="new"> New topic</label>
+                  </span>
+                </div>
+                <select *ngIf="createTopicMode === 'existing'" name="newSection" [(ngModel)]="newQuestion.section" required>
+                  <option value="" disabled>Choose a topic</option>
+                  <option *ngFor="let section of createSections" [value]="section">{{ section }}</option>
+                </select>
+                <input *ngIf="createTopicMode === 'new'" name="newTopicName" [(ngModel)]="newTopicName" placeholder="e.g. Decorators" required>
+              </div>
+            </div>
+            <label>Question<input name="newText" [(ngModel)]="newQuestion.question" placeholder="Write your interview question" required></label>
+            <label>Answer<textarea name="newAnswer" [(ngModel)]="newQuestion.answer" placeholder="Keep it clear and concise" rows="3" required></textarea></label>
+            <div class="form-actions"><span class="form-feedback" *ngIf="formMessage">{{ formMessage }}</span><button type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Save card' }} <span>↗</span></button></div>
+          </form>
+
+          <div class="deck-meta" *ngIf="!loading && questions.length">
+            <span><b>{{ filteredQuestions.length }}</b> {{ filteredQuestions.length === 1 ? 'card' : 'cards' }}<span *ngIf="selectedSection"> in {{ selectedSection }}</span></span>
+            <span class="flip-hint" *ngIf="!randomMode"><span class="flip-symbol">↻</span> Click a card to reveal its answer</span>
+            <span class="flip-hint" *ngIf="randomMode"><span class="flip-symbol">✳</span> Card {{ randomIndex + 1 }} of {{ randomDeck.length }} · no repeats this round</span>
+          </div>
+
+          <div class="loading-state" *ngIf="loading"><span class="spinner"></span> Loading your questions…</div>
+          <div class="error-state" *ngIf="!loading && error"><span>Could not reach the API.</span> {{ error }}<button (click)="loadQuestions()">Try again</button></div>
+          <div class="empty-state" *ngIf="!loading && !error && !filteredQuestions.length">
+            <div class="empty-icon">✳</div><h3>{{ search ? 'No matches yet' : 'This track is warming up' }}</h3>
+            <p>{{ search ? 'Try another phrase or clear your search.' : 'Questions for this subject will appear here soon.' }}</p>
+          </div>
+
+          <div class="cards-grid" *ngIf="!loading && !error && filteredQuestions.length && !randomMode">
+            <ng-container *ngIf="!randomMode">
+            <article class="card-item" *ngFor="let card of filteredQuestions; let i = index">
+              <button class="flashcard" [class.flipped]="flipped.has(card.id)"
+                (click)="flip(card.id)" [attr.aria-label]="(flipped.has(card.id) ? 'Answer: ' + card.answer : 'Question: ' + card.question) + '. Click to flip.'">
+                <span class="card-face card-front">
+                  <span class="card-top"><span class="card-number">{{ (i + 1).toString().padStart(2, '0') }}</span><span class="card-section">{{ card.section }}</span></span>
+                  <span class="question-text">{{ card.question }}</span>
+                  <span class="card-bottom"><span>THINK IT THROUGH</span><span class="flip-icon">↻</span></span>
+                </span>
+                <span class="card-face card-back">
+                  <span class="card-top"><span class="answer-label"><span class="answer-dot"></span> A CLEAR ANSWER</span><span class="flip-icon">↻</span></span>
+                  <span class="answer-text">{{ card.answer }}</span>
+                  <span class="card-bottom"><span>{{ card.technology }}</span><span class="back-mark">✓</span></span>
+                </span>
+              </button>
+            </article>
+            </ng-container>
+          </div>
+          <div class="random-practice" *ngIf="!loading && !error && randomMode && randomDeck.length">
+            <button class="flashcard random-flashcard" [class.flipped]="flipped.has(randomDeck[randomIndex].id)"
+              (click)="flip(randomDeck[randomIndex].id)"
+              [attr.aria-label]="(flipped.has(randomDeck[randomIndex].id) ? 'Answer: ' + randomDeck[randomIndex].answer : 'Question: ' + randomDeck[randomIndex].question) + '. Click to flip.'">
+              <span class="card-face card-front">
+                <span class="card-top"><span class="card-number">{{ (randomIndex + 1).toString().padStart(2, '0') }}</span><span class="card-section">{{ randomDeck[randomIndex].section }}</span></span>
+                <span class="question-text">{{ randomDeck[randomIndex].question }}</span>
+                <span class="card-bottom"><span>THINK IT THROUGH</span><span class="flip-icon">↻</span></span>
+              </span>
+              <span class="card-face card-back">
+                <span class="card-top"><span class="answer-label"><span class="answer-dot"></span> A CLEAR ANSWER</span><span class="flip-icon">↻</span></span>
+                <span class="answer-text">{{ randomDeck[randomIndex].answer }}</span>
+                <span class="card-bottom"><span>{{ randomDeck[randomIndex].technology }}</span><span class="back-mark">✓</span></span>
+              </span>
+            </button>
+            <div class="random-controls">
+              <span class="random-note">{{ randomIndex === randomDeck.length - 1 ? 'Last card in this round. Next will shuffle a new round.' : 'Take a moment to think, then reveal the answer.' }}</span>
+              <div><button class="reveal-button" (click)="flip(randomDeck[randomIndex].id)">{{ flipped.has(randomDeck[randomIndex].id) ? 'Hide answer' : 'Reveal answer' }}</button>
+                <button class="next-button" (click)="nextRandomCard()">{{ randomIndex === randomDeck.length - 1 ? 'New round' : 'Next card' }} <span>→</span></button></div>
+            </div>
+          </div>
+          <div class="deck-footer" *ngIf="!loading && filteredQuestions.length"><span>Keep going, one card at a time.</span><span>{{ selectedTechnology }} <b>✳</b></span></div>
+        </section>
+      </main>
+      <footer><span>Made for the next version of you.</span><span>INTERVIEWFORGE <b>© 2026</b></span></footer>
+    </div>

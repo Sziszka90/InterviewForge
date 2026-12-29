@@ -1,0 +1,14 @@
+<section class="selector-section" aria-label="Choose a subject">
+  <div class="section-heading">
+    <div><span class="overline">PICK UP WHERE YOU WANT</span><h2>Choose your track</h2></div>
+    <span class="track-count">01 <span>/ 03</span></span>
+  </div>
+  <div class="tracks">
+    <button *ngFor="let track of technologies" class="track" [class.active]="selectedTechnology === track.name"
+      [class.disabled]="!track.available" (click)="technologySelected.emit(track.name)">
+      <span class="track-icon" [ngClass]="track.id">{{ track.name === '.NET' ? 'N' : track.name === 'Angular' ? 'A' : 'Py' }}</span>
+      <span class="track-copy"><strong>{{ track.name }}</strong><small>{{ track.available ? trackCounts[track.name] + ' questions to explore' : 'Coming soon' }}</small></span>
+      <span class="track-arrow">↗</span>
+    </button>
+  </div>
+</section>
