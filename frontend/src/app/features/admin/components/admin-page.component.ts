@@ -19,6 +19,7 @@ export class AdminPageComponent {
   selectedTechnology = '';
   questions: AdminQuestion[] = [];
   searchQuery = '';
+  includeBuiltInCards = false;
   loadingQuestions = false;
   deletingId: number | null = null;
 
@@ -30,10 +31,16 @@ export class AdminPageComponent {
 
   get visibleQuestions(): AdminQuestion[] {
     const term = this.searchQuery.trim().toLocaleLowerCase();
-    if (!term) return this.questions;
-    return this.questions.filter((card) =>
-      `${card.section} ${card.question} ${card.answer}`.toLocaleLowerCase().includes(term),
-    );
+    return this.questions.filter((card) => {
+      if (!this.includeBuiltInCards && !card.is_user_created) return false;
+      if (!term) return true;
+      return `${card.section} ${card.question} ${card.answer}`.toLocaleLowerCase().includes(term);
+    });
+  }
+
+  get emptyMessage(): string {
+    if (this.searchQuery.trim()) return 'No cards match your search.';
+    return this.includeBuiltInCards ? 'No cards found for this track.' : 'No user-created cards yet for this track.';
   }
 
   unlock(): void {

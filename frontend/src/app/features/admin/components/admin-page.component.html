@@ -38,12 +38,16 @@
         <label class="admin-search"><span class="sr-only">Search cards</span>
           <input type="search" name="cardSearch" [(ngModel)]="searchQuery" placeholder="Search cards...">
         </label>
-        <span>{{ visibleQuestions.length }} of {{ questions.length }} cards</span>
+        <label class="admin-built-in-toggle">
+          <input type="checkbox" name="includeBuiltInCards" [(ngModel)]="includeBuiltInCards">
+          <span>Include built-in cards</span>
+        </label>
+        <span>{{ visibleQuestions.length }} {{ includeBuiltInCards ? 'cards' : 'user-created cards' }}</span>
       </div>
       <p class="admin-message" *ngIf="adminMessage" role="alert">{{ adminMessage }}</p>
       <div class="admin-loading" *ngIf="loadingQuestions"><span class="spinner"></span> Loading cards…</div>
       <div class="admin-empty" *ngIf="!loadingQuestions && !questions.length">No cards found for this track.</div>
-      <div class="admin-empty" *ngIf="!loadingQuestions && questions.length && !visibleQuestions.length">No cards match your search.</div>
+      <div class="admin-empty" *ngIf="!loadingQuestions && questions.length && !visibleQuestions.length">{{ emptyMessage }}</div>
       <div class="admin-card-list" *ngIf="!loadingQuestions && visibleQuestions.length">
         <article class="admin-card-row" *ngFor="let card of visibleQuestions">
           <div class="admin-card-copy">

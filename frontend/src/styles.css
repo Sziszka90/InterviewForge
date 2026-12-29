@@ -109,6 +109,8 @@ footer { font-size: 11px; }
 .admin-card-source { display: inline-flex; margin-left: 9px; padding: 3px 7px; border-radius: 999px; background: #f0f2ed; color: #788172; font-size: 10px; font-weight: 700; letter-spacing: .45px; vertical-align: middle; }
 .admin-card-source.user-created { background: #edf4dc; color: #5f7733; }
 .admin-card-copy { flex: 1; }
+.admin-built-in-toggle { display: inline-flex; align-items: center; gap: 7px; color: #788172; font-size: 13px; white-space: nowrap; }
+.admin-built-in-toggle input { width: 16px; height: 16px; accent-color: #849b4c; }
 @media (max-width: 760px) { .admin-manager-tools { align-items: stretch; flex-wrap: wrap; gap: 10px; } .admin-search { flex: 1 1 100%; } .admin-search input { width: 100%; } }
 
 @media (max-width: 760px) {
