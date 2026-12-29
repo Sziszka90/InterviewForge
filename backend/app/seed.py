@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import Boolean, inspect, select, text
 
 from .database import Base, SessionLocal, engine
 from .models import Question
@@ -468,8 +468,26 @@ def parse_bank() -> list[dict[str, str]]:
 
 def seed_database() -> None:
     Base.metadata.create_all(bind=engine)
+    columns = {column["name"] for column in inspect(engine).get_columns("questions")}
+    if "is_user_created" not in columns:
+        database_type = Boolean().compile(dialect=engine.dialect)
+        with engine.begin() as connection:
+            connection.execute(text(
+                f"ALTER TABLE questions ADD is_user_created {database_type} NOT NULL DEFAULT 0"
+            ))
+
+    records = parse_bank()
+    seed_keys = {
+        (record["technology"], record["section"], record["question"])
+        for record in records
+    }
     with SessionLocal() as db:
-        for record in parse_bank():
+        for question in db.scalars(select(Question)).all():
+            key = (question.technology, question.section, question.question)
+            if key not in seed_keys:
+                question.is_user_created = True
+
+        for record in records:
             found = db.scalar(select(Question.id).where(
                 Question.technology == record["technology"],
                 Question.section == record["section"], Question.question == record["question"]))

@@ -6,6 +6,10 @@ class QuestionNotFoundError(LookupError):
     pass
 
 
+class QuestionNotUserCreatedError(PermissionError):
+    pass
+
+
 class QuestionService:
     """Application rules for browsing and maintaining interview questions."""
 
@@ -57,6 +61,8 @@ class QuestionService:
         question = self.repository.get(question_id)
         if question is None:
             raise QuestionNotFoundError(question_id)
+        if not question.is_user_created:
+            raise QuestionNotUserCreatedError(question_id)
         try:
             self.repository.delete(question)
             self.repository.commit()

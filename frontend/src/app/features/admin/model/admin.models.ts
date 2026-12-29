@@ -10,4 +10,5 @@ export interface AdminQuestion {
   section: string;
   question: string;
   answer: string;
+  is_user_created: boolean;
 }

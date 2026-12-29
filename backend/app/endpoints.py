@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from .database import get_db
 from .repositories import QuestionRepository
-from .services import QuestionNotFoundError, QuestionService
+from .services import QuestionNotFoundError, QuestionNotUserCreatedError, QuestionService
 
 router = APIRouter(prefix="/api")
 
@@ -22,6 +22,7 @@ class QuestionIn(BaseModel):
 class QuestionOut(QuestionIn):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    is_user_created: bool
 
 
 def get_question_service(db: Session = Depends(get_db)) -> QuestionService:
@@ -70,7 +71,7 @@ def create_question(
     payload: QuestionIn,
     service: QuestionService = Depends(get_question_service),
 ):
-    return service.create_question({**payload.model_dump(), "phase": "General"})
+    return service.create_question({**payload.model_dump(), "phase": "General", "is_user_created": True})
 
 
 @router.put("/questions/{question_id}", response_model=QuestionOut)
@@ -95,6 +96,8 @@ def delete_question(
         service.delete_question(question_id)
     except QuestionNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Question not found") from exc
+    except QuestionNotUserCreatedError as exc:
+        raise HTTPException(status_code=403, detail="Only user-created cards can be deleted.") from exc
 
 
 @router.post("/admin/verify")

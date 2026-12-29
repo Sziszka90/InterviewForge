@@ -18,6 +18,7 @@ export class AdminPageComponent {
   technologies: AdminTechnology[] = [];
   selectedTechnology = '';
   questions: AdminQuestion[] = [];
+  searchQuery = '';
   loadingQuestions = false;
   deletingId: number | null = null;
 
@@ -25,6 +26,14 @@ export class AdminPageComponent {
 
   get unlocked(): boolean {
     return this.adminKey.length > 0;
+  }
+
+  get visibleQuestions(): AdminQuestion[] {
+    const term = this.searchQuery.trim().toLocaleLowerCase();
+    if (!term) return this.questions;
+    return this.questions.filter((card) =>
+      `${card.section} ${card.question} ${card.answer}`.toLocaleLowerCase().includes(term),
+    );
   }
 
   unlock(): void {
@@ -68,6 +77,7 @@ export class AdminPageComponent {
   loadQuestions(): void {
     if (!this.selectedTechnology) return;
     this.loadingQuestions = true;
+    this.searchQuery = '';
     this.adminApi.getQuestions(this.selectedTechnology).subscribe({
       next: (questions) => {
         this.questions = questions;
@@ -81,7 +91,7 @@ export class AdminPageComponent {
   }
 
   deleteQuestion(question: AdminQuestion): void {
-    if (!this.adminKey || this.deletingId !== null) return;
+    if (!this.adminKey || !question.is_user_created || this.deletingId !== null) return;
     if (!window.confirm(`Delete this ${question.technology} card? This cannot be undone.`)) return;
     this.deletingId = question.id;
     this.adminApi.deleteQuestion(question.id, this.adminKey).subscribe({

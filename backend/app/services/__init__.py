@@ -1,3 +1,3 @@
-from .question_service import QuestionNotFoundError, QuestionService
+from .question_service import QuestionNotFoundError, QuestionNotUserCreatedError, QuestionService
 
-__all__ = ["QuestionNotFoundError", "QuestionService"]
+__all__ = ["QuestionNotFoundError", "QuestionNotUserCreatedError", "QuestionService"]

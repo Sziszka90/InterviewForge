@@ -35,19 +35,26 @@
             <option *ngFor="let technology of technologies" [value]="technology.name">{{ technology.name }}</option>
           </select><span class="select-caret">⌄</span>
         </label>
-        <span>{{ questions.length }} {{ questions.length === 1 ? 'card' : 'cards' }}</span>
+        <label class="admin-search"><span class="sr-only">Search cards</span>
+          <input type="search" name="cardSearch" [(ngModel)]="searchQuery" placeholder="Search cards...">
+        </label>
+        <span>{{ visibleQuestions.length }} of {{ questions.length }} cards</span>
       </div>
       <p class="admin-message" *ngIf="adminMessage" role="alert">{{ adminMessage }}</p>
       <div class="admin-loading" *ngIf="loadingQuestions"><span class="spinner"></span> Loading cards…</div>
       <div class="admin-empty" *ngIf="!loadingQuestions && !questions.length">No cards found for this track.</div>
-      <div class="admin-card-list" *ngIf="!loadingQuestions && questions.length">
-        <article class="admin-card-row" *ngFor="let card of questions">
+      <div class="admin-empty" *ngIf="!loadingQuestions && questions.length && !visibleQuestions.length">No cards match your search.</div>
+      <div class="admin-card-list" *ngIf="!loadingQuestions && visibleQuestions.length">
+        <article class="admin-card-row" *ngFor="let card of visibleQuestions">
           <div class="admin-card-copy">
             <span class="admin-card-meta">{{ card.section }}</span>
+            <span class="admin-card-source" [class.user-created]="card.is_user_created">
+              {{ card.is_user_created ? 'USER CREATED' : 'BUILT IN' }}
+            </span>
             <h3>{{ card.question }}</h3>
             <p>{{ card.answer }}</p>
           </div>
-          <button type="button" class="delete-card" [disabled]="deletingId === card.id" (click)="deleteQuestion(card)">
+          <button *ngIf="card.is_user_created" type="button" class="delete-card" [disabled]="deletingId === card.id" (click)="deleteQuestion(card)">
             {{ deletingId === card.id ? 'Deleting…' : 'Delete' }}
           </button>
         </article>

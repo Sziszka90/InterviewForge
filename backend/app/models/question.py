@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, Unicode, UnicodeText, UniqueConstraint
+from sqlalchemy import Boolean, Integer, Unicode, UnicodeText, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
@@ -14,3 +14,4 @@ class Question(Base):
     section: Mapped[str] = mapped_column(Unicode(120), index=True)
     question: Mapped[str] = mapped_column(Unicode(600))
     answer: Mapped[str] = mapped_column(UnicodeText)
+    is_user_created: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
