@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL } from '../../../shared/config/api-config';
-import type { NewQuestion, Question, Technology } from '../model/practice.models';
+import type { Question, Technology } from '../model/practice.models';
 
 @Injectable({ providedIn: 'root' })
 export class PracticeApiService {
@@ -19,10 +19,6 @@ export class PracticeApiService {
     let params = new HttpParams().set('technology', technology).set('limit', '2000');
     if (section) params = params.set('section', section);
     return this.http.get<Question[]>(`${API_BASE_URL}/api/questions`, { params });
-  }
-
-  createQuestion(question: NewQuestion) {
-    return this.http.post<Question>(`${API_BASE_URL}/api/questions`, question);
   }
 
 }

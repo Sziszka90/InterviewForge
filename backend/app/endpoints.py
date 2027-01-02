@@ -69,15 +69,17 @@ def list_questions(
 @router.post("/questions", response_model=QuestionOut, status_code=201)
 def create_question(
     payload: QuestionIn,
+    _: None = Depends(require_admin_key),
     service: QuestionService = Depends(get_question_service),
 ):
-    return service.create_question({**payload.model_dump(), "phase": "General", "is_user_created": True})
+    return service.create_question({**payload.model_dump(), "is_user_created": True})
 
 
 @router.put("/questions/{question_id}", response_model=QuestionOut)
 def update_question(
     question_id: int,
     payload: QuestionIn,
+    _: None = Depends(require_admin_key),
     service: QuestionService = Depends(get_question_service),
 ):
     try:

@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL } from '../../../shared/config/api-config';
 import type { AdminQuestion, AdminTechnology } from '../model/admin.models';
+import type { NewQuestion } from '../../practice/model/practice.models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
@@ -20,6 +21,12 @@ export class AdminApiService {
   getQuestions(technology: string) {
     const params = new HttpParams().set('technology', technology).set('limit', '2000');
     return this.http.get<AdminQuestion[]>(`${API_BASE_URL}/api/questions`, { params });
+  }
+
+  createQuestion(question: NewQuestion, key: string) {
+    return this.http.post<AdminQuestion>(`${API_BASE_URL}/api/questions`, question, {
+      headers: this.adminHeaders(key),
+    });
   }
 
   deleteQuestion(questionId: number, key: string) {

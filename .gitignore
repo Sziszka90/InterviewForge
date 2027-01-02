@@ -10,13 +10,10 @@ env/
 .mypy_cache/
 .ruff_cache/
 
-# Local configuration and databases
+# Local configuration
 .env
 .env.*
 !.env.example
-*.db
-*.sqlite
-*.sqlite3
 
 # Angular / Node
 node_modules/

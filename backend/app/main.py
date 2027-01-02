@@ -4,13 +4,13 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .database import ensure_schema
 from .endpoints import router
-from .seed import seed_database
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    seed_database()
+    ensure_schema()
     yield
 
 

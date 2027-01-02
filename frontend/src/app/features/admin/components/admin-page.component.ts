@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminApiService } from '../data-access/admin-api.service';
 import type { AdminQuestion, AdminTechnology } from '../model/admin.models';
+import type { NewQuestion } from '../../practice/model/practice.models';
 
 @Component({
   selector: 'app-admin-page',
@@ -22,6 +23,8 @@ export class AdminPageComponent {
   includeBuiltInCards = false;
   loadingQuestions = false;
   deletingId: number | null = null;
+  savingQuestion = false;
+  newQuestion: NewQuestion = { technology: '', section: '', question: '', answer: '' };
 
   constructor(private readonly adminApi: AdminApiService) {}
 
@@ -75,9 +78,29 @@ export class AdminPageComponent {
       next: (technologies) => {
         this.technologies = technologies;
         this.selectedTechnology = technologies.find((technology) => technology.available)?.name ?? technologies[0]?.name ?? '';
+        this.newQuestion.technology = this.selectedTechnology;
         if (this.selectedTechnology) this.loadQuestions();
       },
       error: () => this.adminMessage = 'Could not load technologies. Try again.',
+    });
+  }
+
+  createQuestion(): void {
+    if (!this.adminKey || this.savingQuestion) return;
+    const payload = { ...this.newQuestion, section: this.newQuestion.section.trim() };
+    this.savingQuestion = true;
+    this.adminMessage = '';
+    this.adminApi.createQuestion(payload, this.adminKey).subscribe({
+      next: (question) => {
+        if (question.technology === this.selectedTechnology) this.questions = [question, ...this.questions];
+        this.newQuestion = { technology: this.selectedTechnology, section: '', question: '', answer: '' };
+        this.adminMessage = 'Question added.';
+        this.savingQuestion = false;
+      },
+      error: () => {
+        this.adminMessage = 'Could not add the question. Check the fields and admin access.';
+        this.savingQuestion = false;
+      },
     });
   }
 

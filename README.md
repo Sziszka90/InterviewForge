@@ -1,12 +1,12 @@
 # InterviewForge
 
-An Angular flashcard app backed by a FastAPI API and SQLAlchemy database. Python interview questions are loaded from the supplied question bank on first backend startup; answers are stored in the database with each question.
+An Angular flashcard app backed by a FastAPI API and SQL Server. The JSON question banks are the source of truth for interview questions and answers.
 
 The backend is split by responsibility: `models/` defines database entities, `endpoints.py` handles HTTP routes and schemas, `services/` holds application operations, and `repositories/` contains SQLAlchemy queries and persistence.
 
-The Angular frontend is organized by feature under `frontend/src/app/features/`. Each feature owns its UI, data access, and models. `backend-startup/` handles the health check and loading screen; `practice/` contains the interview practice UI and API access; `admin/` provides the `/admin` page for authenticated card deletion. Shared configuration lives under `frontend/src/app/shared/`, and `app.component` composes the features.
+The Angular frontend is organized by feature under `frontend/src/app/features/`. Each feature owns its UI, data access, and models. `backend-startup/` handles the health check and loading screen; `practice/` contains the interview practice UI and API access; `admin/` provides the `/admin` page for authenticated question creation and card deletion. Shared configuration lives under `frontend/src/app/shared/`, and `app.component` composes the features.
 
-Card deletion uses one backend admin key, without user accounts. Set `ADMIN_API_KEY` in `backend/.env` for local development and in the backend deployment environment for hosted use. Generate a key with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Enter it at `/admin`; it stays in browser memory until you lock access or reload. Use HTTPS when hosted. If the backend key is unset, deletion remains disabled.
+Creating, editing, and deleting questions through the API require the backend admin key. Set `ADMIN_API_KEY` in `backend/.env` for local development and in the backend deployment environment for hosted use. Generate a key with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Enter it at `/admin`. It stays in browser memory until you lock access or reload. Use HTTPS when hosted. If the backend key is unset, admin writes are disabled.
 
 ## Run locally
 
@@ -38,30 +38,49 @@ npm start
 
 Open <http://localhost:4200>. The Angular dev server proxies `/api` requests to FastAPI at port 8000. API docs are at <http://localhost:8000/docs>.
 
-## Database selection
+To populate the database, follow [Seed questions locally](#seed-questions-locally).
 
-SQLite is the default and creates `backend/interviewforge.db`. For a generic SQLAlchemy-supported database, set `DB_PROVIDER=url` and `DATABASE_URL` in `backend/.env`.
+## Database
+
+The backend requires `ConnectionStrings__DefaultConnection`, an ADO.NET style SQL Server connection string. It fails during startup if the variable is missing or does not include `Server`, `Initial Catalog`, `User ID`, and `Password`. The backend uses SQL password authentication with encryption enabled.
+
+For local development, copy `backend/.env.example` to `backend/.env` and set the same connection string. `backend/.env` is ignored by Git. In hosted environments, set `ConnectionStrings__DefaultConnection` as a secret environment variable. The API initializes the database schema on startup.
+
+## Seed questions locally
+
+From the repository root, after setting up the backend virtual environment and `backend/.env`, run:
 
 ```bash
-DB_PROVIDER=url
-DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/interviewforge
+source backend/.venv/bin/activate
+python -m backend.app.seed --check
+python -m backend.app.seed --replace
 ```
 
-### Azure SQL Database
+`--check` validates the files without connecting to SQL Server. **`--replace` deletes every existing question in the database selected by `ConnectionStrings__DefaultConnection` and loads the JSON banks in one transaction.** A failed import rolls back the replacement. Changes made through `/admin` are stored in SQL Server and will be replaced on the next import. Make lasting changes in the JSON files.
 
-Copy `backend/.env.example` to `backend/.env` and configure `DB_PROVIDER=azure_sql`, `SQL_SERVER=projects-server-sziszka90.database.windows.net`, and `SQL_DATABASE=InterviewForgeDB`. Install the updated requirements with `pip install -r backend/requirements.txt`.
+The console shows validation progress by file, the SQL Server connection step, and the number of questions inserted as each batch finishes. Inserts become final when the transaction commits.
 
-In Azure Container Apps, the driver defaults to `ActiveDirectoryMSI` and uses the app's system-assigned identity. Enable that identity and create a database user for it. For local development, sign in with `az login` and set `SQL_AUTHENTICATION=ActiveDirectoryDefault`. The SQL server firewall must allow your connection, and the database identity needs the necessary permissions for the app to create tables and seed data on startup. See Microsoft's [driver documentation](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/sqlalchemy-integration).
+Maintain one file per track in `backend/app/data/` using `python_questions.json`, `dotnet_questions.json`, and `angular_questions.json`. Each file contains an array of cards. Use `[]` for a track with no questions.
 
-The schema is created and Python seed questions are inserted on startup; existing question records are retained. SQLAlchemy database URLs also support PostgreSQL, MySQL, SQL Server, and other dialects when their DBAPI driver is installed.
+```json
+[
+  {
+    "topic": "FastMCP & AI Integration",
+    "question": "What is the Model Context Protocol (MCP)?",
+    "answer": "MCP standardizes how AI applications connect to tools, resources, and prompts."
+  }
+]
+```
+
+Every card needs a nonempty topic, question, and answer. Question text must be unique within its topic and track.
 
 ## API
 
 - `GET /api/technologies` — track choices and availability
 - `GET /api/sections?technology=Python` — topic filters
 - `GET /api/questions?technology=Python&section=...` — flashcards
-- `POST /api/questions` — add a question and answer
-- `PUT /api/questions/{id}` — edit a question
+- `POST /api/questions` — add a question and answer (requires `X-Admin-Key`)
+- `PUT /api/questions/{id}` — edit a question (requires `X-Admin-Key`)
 - `POST /api/admin/verify` — validate the admin key
 - `DELETE /api/questions/{id}` — remove a question (requires `X-Admin-Key`)
 

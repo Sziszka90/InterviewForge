@@ -37,7 +37,6 @@
             <div class="study-title"><span class="overline">YOUR DECK</span><h2>{{ selectedTechnology }} <span>·</span> Interview cards</h2></div>
             <div class="study-tools">
               <button class="mode-button" (click)="toggleRandomMode()">{{ randomMode ? 'All cards' : 'Random practice' }}</button>
-              <button class="add-button" (click)="toggleAddForm()">{{ showAddForm ? 'Close' : '+ Add card' }}</button>
               <label class="select-wrap"><span class="sr-only">Filter by topic</span>
                 <select [(ngModel)]="selectedSection" (ngModelChange)="loadQuestions()">
                   <option value="">All topics in track</option><option *ngFor="let section of sections" [value]="section">{{ section }}</option>
@@ -46,34 +45,6 @@
               <div class="search-box"><span class="search-icon">⌕</span><input [(ngModel)]="search" (ngModelChange)="filterQuestions()" placeholder="Find a question" aria-label="Find a question"><kbd>⌘ K</kbd></div>
             </div>
           </div>
-
-          <form class="add-form" *ngIf="showAddForm" (ngSubmit)="createQuestion()">
-            <div class="form-heading"><div><span class="overline">GROW YOUR DECK</span><h3>Add a question and answer</h3></div><span class="form-note">Saved to your database</span></div>
-            <div class="form-row">
-              <label>Track
-                <select name="newTechnology" [(ngModel)]="newQuestion.technology" (ngModelChange)="loadCreateSections()" required>
-                  <option *ngFor="let track of technologies" [value]="track.name">{{ track.name }}</option>
-                </select>
-              </label>
-              <div class="topic-field">
-                <div class="topic-heading">
-                  <span>Topic</span>
-                  <span class="topic-mode">
-                    <label><input type="radio" name="topicMode" [(ngModel)]="createTopicMode" value="existing" [disabled]="!createSections.length"> Existing topic</label>
-                    <label><input type="radio" name="topicMode" [(ngModel)]="createTopicMode" value="new"> New topic</label>
-                  </span>
-                </div>
-                <select *ngIf="createTopicMode === 'existing'" name="newSection" [(ngModel)]="newQuestion.section" required>
-                  <option value="" disabled>Choose a topic</option>
-                  <option *ngFor="let section of createSections" [value]="section">{{ section }}</option>
-                </select>
-                <input *ngIf="createTopicMode === 'new'" name="newTopicName" [(ngModel)]="newTopicName" placeholder="e.g. Decorators" required>
-              </div>
-            </div>
-            <label>Question<input name="newText" [(ngModel)]="newQuestion.question" placeholder="Write your interview question" required></label>
-            <label>Answer<textarea name="newAnswer" [(ngModel)]="newQuestion.answer" placeholder="Keep it clear and concise" rows="3" required></textarea></label>
-            <div class="form-actions"><span class="form-feedback" *ngIf="formMessage">{{ formMessage }}</span><button type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Save card' }} <span>↗</span></button></div>
-          </form>
 
           <div class="deck-meta" *ngIf="!loading && questions.length">
             <span><b>{{ filteredQuestions.length }}</b> {{ filteredQuestions.length === 1 ? 'card' : 'cards' }}<span *ngIf="selectedSection"> in {{ selectedSection }}</span></span>

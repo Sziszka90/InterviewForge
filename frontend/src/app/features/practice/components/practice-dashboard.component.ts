@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PracticeApiService } from '../data-access/practice-api.service';
-import type { NewQuestion, Question, Technology } from '../model/practice.models';
+import type { Question, Technology } from '../model/practice.models';
 import { TechnologySelectorComponent } from './technology-selector.component';
 
 @Component({
@@ -31,13 +31,6 @@ export class PracticeDashboardComponent implements OnInit {
   search = '';
   loading = true;
   error = '';
-  showAddForm = false;
-  saving = false;
-  formMessage = '';
-  createSections: string[] = [];
-  createTopicMode: 'existing' | 'new' = 'existing';
-  newTopicName = '';
-  newQuestion: NewQuestion = { technology: 'Python', section: '', question: '', answer: '' };
 
   ngOnInit(): void {
     this.practiceApi.getTechnologies().subscribe({
@@ -106,56 +99,6 @@ export class PracticeDashboardComponent implements OnInit {
     if (this.randomIndex === this.randomDeck.length - 1) this.shuffleRandomDeck();
     else this.randomIndex++;
     this.flipped.clear();
-  }
-
-  toggleAddForm(): void {
-    this.showAddForm = !this.showAddForm;
-    this.formMessage = '';
-    if (!this.showAddForm) return;
-    this.newQuestion = { technology: this.selectedTechnology, section: '', question: '', answer: '' };
-    this.newTopicName = '';
-    this.createTopicMode = 'existing';
-    this.loadCreateSections();
-  }
-
-  loadCreateSections(): void {
-    this.newQuestion.section = '';
-    this.createSections = [];
-    this.practiceApi.getSections(this.newQuestion.technology).subscribe({
-      next: (sections) => {
-        this.createSections = sections;
-        this.createTopicMode = sections.length ? 'existing' : 'new';
-      },
-      error: () => {
-        this.createSections = [];
-        this.createTopicMode = 'new';
-      },
-    });
-  }
-
-  createQuestion(): void {
-    const section = this.createTopicMode === 'new' ? this.newTopicName.trim() : this.newQuestion.section;
-    if (!this.newQuestion.technology || !section) {
-      this.formMessage = 'Choose a track and topic.';
-      return;
-    }
-    this.saving = true;
-    this.formMessage = '';
-    const newCard = { ...this.newQuestion, section };
-    this.practiceApi.createQuestion(newCard).subscribe({
-      next: () => {
-        this.selectedTechnology = newCard.technology;
-        this.sections = [...new Set([...this.createSections, section])];
-        this.selectedSection = section;
-        this.newQuestion = { technology: this.selectedTechnology, section: '', question: '', answer: '' };
-        this.newTopicName = '';
-        this.formMessage = 'Card saved.';
-        this.loadQuestions();
-        this.showAddForm = false;
-        this.saving = false;
-      },
-      error: () => { this.formMessage = 'Could not save this card. Check the API and try again.'; this.saving = false; },
-    });
   }
 
   @HostListener('window:keydown', ['$event'])

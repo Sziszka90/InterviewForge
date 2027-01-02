@@ -11,7 +11,7 @@
     <div class="admin-page-heading">
       <span class="overline">PRIVATE TOOLS</span>
       <h1>Manage interview cards</h1>
-      <p>Enter your admin key to review and delete cards.</p>
+      <p>Enter your admin key to add and manage interview questions.</p>
     </div>
 
     <form class="admin-login" *ngIf="!unlocked" (ngSubmit)="unlock()">
@@ -44,6 +44,20 @@
         </label>
         <span>{{ visibleQuestions.length }} {{ includeBuiltInCards ? 'cards' : 'user-created cards' }}</span>
       </div>
+      <form class="add-form admin-add-form" (ngSubmit)="createQuestion()">
+        <div class="form-heading"><div><span class="overline">GROW YOUR DECK</span><h3>Add a question and answer</h3></div><span class="form-note">Admin only</span></div>
+        <div class="form-row">
+          <label>Track
+            <select name="newTechnology" [(ngModel)]="newQuestion.technology" required>
+              <option *ngFor="let technology of technologies" [value]="technology.name">{{ technology.name }}</option>
+            </select>
+          </label>
+          <label>Topic<input name="newSection" [(ngModel)]="newQuestion.section" placeholder="e.g. Decorators" maxlength="160" required></label>
+        </div>
+        <label>Question<input name="newText" [(ngModel)]="newQuestion.question" placeholder="Write your interview question" maxlength="600" required></label>
+        <label>Answer<textarea name="newAnswer" [(ngModel)]="newQuestion.answer" placeholder="Keep it clear and concise" rows="3" required></textarea></label>
+        <div class="form-actions"><button type="submit" [disabled]="savingQuestion">{{ savingQuestion ? 'Saving…' : 'Save question' }} <span>↗</span></button></div>
+      </form>
       <p class="admin-message" *ngIf="adminMessage" role="alert">{{ adminMessage }}</p>
       <div class="admin-loading" *ngIf="loadingQuestions"><span class="spinner"></span> Loading cards…</div>
       <div class="admin-empty" *ngIf="!loadingQuestions && !questions.length">No cards found for this track.</div>

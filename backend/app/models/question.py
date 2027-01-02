@@ -10,7 +10,8 @@ class Question(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     technology: Mapped[str] = mapped_column(Unicode(40), index=True)
-    phase: Mapped[str] = mapped_column(Unicode(120))
+    # Existing databases require a value in this legacy column.
+    phase: Mapped[str] = mapped_column(Unicode(120), default="General")
     section: Mapped[str] = mapped_column(Unicode(120), index=True)
     question: Mapped[str] = mapped_column(Unicode(600))
     answer: Mapped[str] = mapped_column(UnicodeText)
